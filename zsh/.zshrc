@@ -50,3 +50,9 @@ alias free='free -h'
 
 alias t='tmux'
 alias v='vim'
+
+# >>> go.sh managed block >>>
+export GOROOT=/home/arsyhiy/.go
+export GOPATH=/home/arsyhiy/go
+export PATH=$PATH:$GOROOT/bin:$GOPATH/bin
+# <<< go.sh managed block <<<

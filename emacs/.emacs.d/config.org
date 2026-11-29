@@ -7,6 +7,15 @@
   ;;; config.el --- configuration file in .el   -*- lexical-binding: t; -*-
 #+end_src 
 * emacs features
+** exec-path-from-shell
+#+begin_src emacs-lisp
+  (use-package exec-path-from-shell
+    :straight t
+    :ensure t
+    :demand t
+    :config (exec-path-from-shell-initialize))
+
+#+end_src
 ** consult
 #+begin_src  emacs-lisp
   (use-package consult
@@ -405,8 +414,11 @@
       go-ts-mode
       java-ts-mode
       java-mode
+      typescript-mode
+      js-mode
       html-ts-mode
       rust-ts-mode
+      typescript-ts-mode
       web-mode)
      . lsp-deferred)
     :custom
@@ -929,30 +941,30 @@
 #+end_src
 ** rust
 #+begin_src  emacs-lisp
-(use-package rust-mode
+(use-package rust-ts-mode
   :ensure t                  
   :mode "\\.rs\\'"
-  :init
-  (let ((cargo-bin (expand-file-name "~/.cargo/bin")))
-    (add-to-list 'exec-path cargo-bin)
-    (setenv "PATH" (concat cargo-bin path-separator (getenv "PATH"))))
-  :hook (rust-mode . lsp-deferred))
+  (add-to-list 'exec-path (expand-file-name "~/.cargo/bin"))
+  (setenv "PATH"
+          (concat (expand-file-name "~/.cargo/bin") ":"
+                  (getenv "PATH"))))
 #+end_src
 ** javascript
 #+begin_src emacs-lisp
-(use-package js
-  :ensure nil
-  :mode (("\\.js\\'"  . js-ts-mode)
-         ("\\.mjs\\'" . js-ts-mode)
-         ("\\.cjs\\'" . js-ts-mode))
-  :init
-  (setq treesit-font-lock-level 4)
-  :hook
-  (js-ts-mode . (lambda ()
-                  (setq-local js-indent-level 2
-                              tab-width 2)
-                  (electric-pair-local-mode 1)
-                  (lsp-deferred))))
+  (use-package js
+
+    :ensure nil
+    :mode (("\\.js\\'"  . js-ts-mode)
+           ("\\.mjs\\'" . js-ts-mode)
+           ("\\.cjs\\'" . js-ts-mode))
+    :init
+    (setq treesit-font-lock-level 4)
+    :hook
+    (js-ts-mode . (lambda ()
+                    (setq-local js-indent-level 2
+                                tab-width 2)
+                    (electric-pair-local-mode 1)
+                    (lsp-deferred))))
 #+end_src
 ** typescript
 #+begin_src  emacs-lisp
@@ -1037,3 +1049,38 @@
   :ensure t
   :hook (sql-mode . sqlup-mode))
 #+end_src
+** golang
+#+begin_src emacs-lisp
+    (use-package go-ts-mode
+      :ensure nil                          ; встроен в Emacs 29+
+      :mode "\\.go\\'"
+      :init
+      (setq treesit-font-lock-level 4)
+
+      ;; 1. Добавляем пути к go (компилятор), gopls и остальным инструментам.
+      ;;    ~/.go/bin   — компилятор go (GOROOT/bin)
+      ;;    ~/go/bin    — gopls и прочее из GOPATH/bin
+      ;;    ~/.cargo/bin, /usr/local/bin — на случай если пригодится в go-буферах
+      (dolist (dir (list (expand-file-name "~/.go/bin")
+                         (expand-file-name "~/go/bin")
+                         (expand-file-name "~/.cargo/bin")
+                         "/usr/local/bin"))
+        (add-to-list 'exec-path dir)
+        (setenv "PATH" (concat dir ":" (getenv "PATH"))))
+
+      ;; 2. Явный путь к gopls (expand-file-name, а не "~")
+      (setq lsp-go-gopls-server-path (expand-file-name "~/go/bin/gopls"))
+
+      :hook
+      (go-ts-mode . (lambda ()
+                      (electric-pair-local-mode 1)
+                      (setq-local indent-tabs-mode t)
+                      (setq-local tab-width 4)
+                      (lsp-deferred)))
+      ;; 3. Форматирование и импорты при сохранении
+      (go-ts-mode . (lambda ()
+                      (add-hook 'before-save-hook #'lsp-format-buffer t t)
+                      (add-hook 'before-save-hook #'lsp-organize-imports t t))))
+
+#+end_src
+

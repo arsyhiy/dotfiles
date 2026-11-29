@@ -1,5 +1,11 @@
 ;;; config.el --- configuration file in .el   -*- lexical-binding: t; -*-
 
+(use-package exec-path-from-shell
+  :straight t
+  :ensure t
+  :demand t
+  :config (exec-path-from-shell-initialize))
+
 (use-package consult
   :ensure t
   :init
@@ -372,8 +378,11 @@
     go-ts-mode
     java-ts-mode
     java-mode
+    typescript-mode
+    js-mode
     html-ts-mode
     rust-ts-mode
+    typescript-ts-mode
     web-mode)
    . lsp-deferred)
   :custom
@@ -835,16 +844,16 @@
                       (setq-local indent-tabs-mode nil)
                       (setq-local tab-width 8))))
 
-(use-package rust-mode
+(use-package rust-ts-mode
   :ensure t                  
   :mode "\\.rs\\'"
-  :init
-  (let ((cargo-bin (expand-file-name "~/.cargo/bin")))
-    (add-to-list 'exec-path cargo-bin)
-    (setenv "PATH" (concat cargo-bin path-separator (getenv "PATH"))))
-  :hook (rust-mode . lsp-deferred))
+  (add-to-list 'exec-path (expand-file-name "~/.cargo/bin"))
+  (setenv "PATH"
+          (concat (expand-file-name "~/.cargo/bin") ":"
+                  (getenv "PATH"))))
 
 (use-package js
+
   :ensure nil
   :mode (("\\.js\\'"  . js-ts-mode)
          ("\\.mjs\\'" . js-ts-mode)
@@ -927,3 +936,34 @@
 (use-package sqlup-mode
   :ensure t
   :hook (sql-mode . sqlup-mode))
+
+(use-package go-ts-mode
+  :ensure nil                          ; встроен в Emacs 29+
+  :mode "\\.go\\'"
+  :init
+  (setq treesit-font-lock-level 4)
+
+  ;; 1. Добавляем пути к go (компилятор), gopls и остальным инструментам.
+  ;;    ~/.go/bin   — компилятор go (GOROOT/bin)
+  ;;    ~/go/bin    — gopls и прочее из GOPATH/bin
+  ;;    ~/.cargo/bin, /usr/local/bin — на случай если пригодится в go-буферах
+  (dolist (dir (list (expand-file-name "~/.go/bin")
+                     (expand-file-name "~/go/bin")
+                     (expand-file-name "~/.cargo/bin")
+                     "/usr/local/bin"))
+    (add-to-list 'exec-path dir)
+    (setenv "PATH" (concat dir ":" (getenv "PATH"))))
+
+  ;; 2. Явный путь к gopls (expand-file-name, а не "~")
+  (setq lsp-go-gopls-server-path (expand-file-name "~/go/bin/gopls"))
+
+  :hook
+  (go-ts-mode . (lambda ()
+                  (electric-pair-local-mode 1)
+                  (setq-local indent-tabs-mode t)
+                  (setq-local tab-width 4)
+                  (lsp-deferred)))
+  ;; 3. Форматирование и импорты при сохранении
+  (go-ts-mode . (lambda ()
+                  (add-hook 'before-save-hook #'lsp-format-buffer t t)
+                  (add-hook 'before-save-hook #'lsp-organize-imports t t))))
