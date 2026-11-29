@@ -1,5 +1,6 @@
-# NOT Default config for sway
+# config for sway
 
+# set fonts
 font pango:JetBrains Mono 15
 
 ### Variables
@@ -17,6 +18,9 @@ include /etc/sway/config-vars.d/*
 
 ### Idle configuration
 
+# idle
+exec swayidle -w
+
 ### Input configuration
 
 input "type:keyboard" {
@@ -27,7 +31,7 @@ input "type:keyboard" {
 ### Key bindings
 
 # Terminal
-bindsym $mod+Return exec $term
+bindsym $mod+t exec $term
 
 # Kill focused window
 bindsym $mod+Shift+q kill
@@ -41,11 +45,8 @@ floating_modifier $mod normal
 # Reload config
 bindsym $mod+Shift+c reload
 
-# Exit sway
-bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway?' -B 'Yes, exit Sway' 'swaymsg exit'
-
 # File manager
-#bindsym $mod+e exec thunar
+# bindsym $mod+e exec thunar
 
 # swayidle
 bindsym $mod+Shift+i exec ~/.local/bin/swayidle-toggle toggle
@@ -135,28 +136,17 @@ bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ 
 bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
 bindsym --locked XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
 
-# Brightness
-bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
-bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
-
-# Screenshot
-bindsym Print exec grim
-
 # Clipboard history
 exec wl-paste --type text --watch clipman store
 exec clipman restore
 
 # Status bar
-exec_always waybar
-
-# idle
-exec swayidle -w
+exec_always pkill waybar; waybar
 
 # Notifications
 exec mako
 
-
-# ── Retro IBM Theme ─────────────────────────
+# Retro IBM Theme
 
 default_border pixel 2
 default_floating_border pixel 2

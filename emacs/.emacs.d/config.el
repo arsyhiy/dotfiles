@@ -1,8 +1,5 @@
 ;;; config.el --- configuration file in .el   -*- lexical-binding: t; -*-
 
-(add-to-list 'load-path
-             (expand-file-name "lisp" user-emacs-directory))
-
 (use-package consult
   :ensure t
   :init
@@ -22,7 +19,6 @@
 (with-eval-after-load 'dired
   (setq dired-dwim-target t
         dired-kill-when-opening-new-dired-buffer t)
-  
   (setq dired-listing-switches
         (if (eq system-type 'gnu/linux)
             "-lah --group-directories-first"
@@ -115,15 +111,12 @@
   (prog-mode . display-line-numbers-mode)
   ('before-save-hook #'delete-trailing-whitespace)
   ('after-save-hook #'executable-make-buffer-file-executable-if-script-p)
-
   :config
   (defun skip-these-buffers (_window buffer _bury-or-kill)
     (string-match "\\*[^*]+\\*" (buffer-name buffer)))
   (setq switch-to-prev-buffer-skip 'skip-these-buffers)
 
-  ;; fonts
   (set-face-attribute 'default nil :family "JetBrainsMono Nerd Font" :height 150)
-  ;; (set-face-attribute 'default nil :family "JetBrainsMono Nerd Font" :height 200)
 
   (setq custom-file (locate-user-emacs-file "custom-vars.el"))
   (load custom-file 'noerror 'nomessage)
@@ -172,11 +165,9 @@
   :commands vterm
   :bind
   ("C-c t" . vterm)
-
   :custom
   (vterm-max-scrollback 10000)
   (vterm-shell "/bin/zsh")
-
   :config
   (add-hook 'vterm-exit-functions
             (lambda (buffer _event)
@@ -188,46 +179,6 @@
   :config
   (projectile-mode +1))
 
-(defcustom my/project-compile-commands nil
-  "Alist of project roots and their last compile commands."
-  :type '(alist :key-type directory
-                :value-type string)
-  :group 'tools)
-
-(defun my/project-run-compile ()
-  "Run an interactive compile command for the current project."
-  (interactive)
-  (unless (projectile-project-p)
-    (user-error "Current buffer is not inside a Projectile project"))
-
-  (let* ((root (file-name-as-directory
-                (expand-file-name (projectile-project-root))))
-         (default-directory root)
-         (previous (cdr (assoc root my/project-compile-commands)))
-         (command (read-string
-                   (if previous
-                       (format "Run in %s (default %s): "
-                               (abbreviate-file-name root)
-                               previous)
-                     (format "Run in %s: "
-                             (abbreviate-file-name root)))
-                   nil nil previous)))
-
-    (unless (string-empty-p command)
-      (setf (alist-get root my/project-compile-commands
-                       nil nil #'string=)
-            command)
-
-      ;; Persist commands between Emacs sessions.
-      (customize-save-variable
-       'my/project-compile-commands
-       my/project-compile-commands)
-
-      ;; Run from the project root.
-      (compile command))))
-
-(global-set-key (kbd "<f5>") #'my/project-run-compile)
-
 (use-package undo-tree
   :config
   (setq undo-tree-auto-save-history nil
@@ -238,7 +189,6 @@
         undo-limit 16000000
         undo-strong-limit 32000000
         undo-outer-limit 128000000)
-
   :hook
   (after-init . global-undo-tree-mode))
 
@@ -306,7 +256,6 @@
   (evil-define-key 'normal 'global (kbd "<leader> D f") 'describe-function)
   (evil-define-key 'normal 'global (kbd "<leader> D v") 'describe-variable)
   (evil-define-key 'normal 'global (kbd "<leader> D k") 'describe-key)
-
 
   (evil-define-key 'normal lsp-mode-map
     (kbd "gr") 'lsp-find-references
@@ -487,7 +436,6 @@
      (warning "▲" flymake-warning)
      (note    "●" flymake-note))))
 
-
 (with-eval-after-load 'rust-ts-mode
   (add-hook 'rust-ts-mode-hook
             (lambda ()
@@ -519,11 +467,6 @@
   :config
   (setq gdb-many-windows t
         gdb-show-main t))
-
-(use-package code-review
-  :ensure t
-  :after magit
-  :bind ("C-c r" . code-review-start))
 
 (defun my-review-commits-since (since)
   "Review commits reachable from HEAD since SINCE."
@@ -608,7 +551,6 @@
      (side . right)
      (window-width . 0.40)
      (slot . 0)))
-
 
   :bind (("C-c a a" . agent-shell)
          ("C-c a o" . agent-shell-omp-start)
@@ -729,7 +671,6 @@
   :ensure t
   :init
   (doom-modeline-mode 1)
-
   :custom
   (doom-modeline-height 40))
 
@@ -788,7 +729,7 @@
   (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode t))
 
-;; временный хак в будущем удалить его
+;; временный хак в будущем удалить его (да уж временный)
 ;; честно тут я чуть не бросил emacs настолько это меня вымараживает
 (setq treesit-language-source-alist
       '((c   "https://github.com/tree-sitter/tree-sitter-c" "v0.23.2")
@@ -797,56 +738,15 @@
         (html "https://github.com/tree-sitter/tree-sitter-html" "v0.23.2")
         (javascript "https://github.com/tree-sitter/tree-sitter-javascript" "v0.20.2")))
 
-(use-package css-ts-mode
-   :ensure nil
-   :mode "\\.css\\'"
-   :hook
-   (css-ts-mode . electric-pair-local-mode)
-   (css-ts-mode . (lambda ()
-                    (setq-local tab-width 2
-                                css-indent-offset 2)))
-   :config
-   (add-to-list 'major-mode-remap-alist
-                '(css-mode . css-ts-mode)))
- 
-   ;;; TODO: REWRITE THIS SHIT
- (defun my-js-mode-setup ()
-   "Setq-local vars for 'js-mode'."
-   (setq-local js-indent-level 2
-               tab-width 2
-               treesit-font-lock-level 4))
- 
-
-  (use-package js
-    :mode "\\.js\\'"
-    :hook
-    ((js-ts-mode . electric-pair-local-mode)))
-
-  (use-package markdown-mode
-    :ensure nil
-    :defer t
-    :mode ("\\.md\\'" . gfm-mode)
-    :init
-    (setq markdown-command "multimarkdown"
-          fill-column 80)
-    :hook
-    (gfm-mode . auto-fill-mode))
-
-  (use-package rust-mode
-    :ensure nil
-    :mode "\\.rs\\'")
-
-  (add-to-list 'exec-path (expand-file-name "~/.cargo/bin"))
-  (setenv "PATH"
-          (concat (expand-file-name "~/.cargo/bin") ":"
-                  (getenv "PATH")))
-
-  (use-package typescript-mode
-    :init
-    (add-to-list 'major-mode-remap-alist
-                 '(typescript-mode . typescript-ts-mode))
-    (add-to-list 'major-mode-remap-alist
-                 '(js-mode . js-ts-mode)))
+(use-package markdown-mode
+  :ensure nil
+  :defer t
+  :mode ("\\.md\\'" . gfm-mode)
+  :init
+  (setq markdown-command "multimarkdown"
+        fill-column 80)
+  :hook
+  (gfm-mode . auto-fill-mode))
 
 (use-package python
   :ensure nil
@@ -899,31 +799,6 @@
    ("C-c n d y" . org-roam-dailies-goto-yesterday)
    ("C-c n d T" . org-roam-dailies-goto-tomorrow)))
 
-;; todo: add make-custom with arguments memory.
-(defun my-c/make-clean ()
-  "Run make clean in project root."
-  (interactive)
-  (let ((default-directory (projectile-project-root)))
-    (compile "make clean")))
-
-(defun my-c/make-all ()
-  "Run make all in project root."
-  (interactive)
-  (let ((default-directory (projectile-project-root)))
-    (compile "make all")))
-
-(defun my-c/make-run ()
-  "Run make run in project root."
-  (interactive)
-  (let ((default-directory (projectile-project-root)))
-    (compile "make run")))
-
-(defun my-c/make-custom (arguments)
-  "Run make with custom ARGUMENTS in project root."
-  (interactive "sMake arguments: ")
-  (let ((default-directory (projectile-project-root)))
-    (compile (concat "make " arguments))))
-
 (use-package c-ts-mode
   :ensure nil ;; all ready a part of emacs
   :mode
@@ -931,12 +806,6 @@
   ("\\.h\\'" . c-or-c++-ts-mode)
   ("\\.cpp\\'" . c++-ts-mode)
   ("\\.hpp\\'" . c++-ts-mode)
-  :bind
-  (:map c-ts-mode-map ;; NOTE: на самом деле я не знаю как мне нужны комманды так что это сформеруется в будущем и всегда есть make-custom для этого 
-        ("<f1>" . my-c/make-clean)
-        ("<f2>" . my-c/make-all)
-        ("<f3>" . my-c/make-run)
-        ("<f4>" . my-c/make-custom))
   :config
   (c-ts-indent-offset 4)
   (c-ts-mode-indent-style 'linux)
@@ -958,3 +827,103 @@
   :straight t 
   :hook
   ('emacs-lisp-mode-hook 'highlight-quoted-mode))
+
+(use-package asm-mode
+  :ensure nil
+  :mode ("\\.\\(s\\|S\\|asm\\)\\'" . asm-mode)
+  :hook (asm-mode . (lambda ()
+                      (setq-local indent-tabs-mode nil)
+                      (setq-local tab-width 8))))
+
+(use-package rust-mode
+  :ensure t                  
+  :mode "\\.rs\\'"
+  :init
+  (let ((cargo-bin (expand-file-name "~/.cargo/bin")))
+    (add-to-list 'exec-path cargo-bin)
+    (setenv "PATH" (concat cargo-bin path-separator (getenv "PATH"))))
+  :hook (rust-mode . lsp-deferred))
+
+(use-package js
+  :ensure nil
+  :mode (("\\.js\\'"  . js-ts-mode)
+         ("\\.mjs\\'" . js-ts-mode)
+         ("\\.cjs\\'" . js-ts-mode))
+  :init
+  (setq treesit-font-lock-level 4)
+  :hook
+  (js-ts-mode . (lambda ()
+                  (setq-local js-indent-level 2
+                              tab-width 2)
+                  (electric-pair-local-mode 1)
+                  (lsp-deferred))))
+
+(use-package typescript-ts-mode
+  :ensure nil
+  :mode (("\\.ts\\'"  . typescript-ts-mode)
+         ("\\.tsx\\'" . tsx-ts-mode)))
+
+(use-package css-mode                       ; ← реальная библиотека, а не css-ts-mode
+  :ensure nil                               ; встроена в Emacs 29+
+  :mode "\\.css\\'"                         ; .css → css-mode → ремап ниже
+  :init
+  (add-to-list 'major-mode-remap-alist
+               '(css-mode . css-ts-mode))   ; ← из :config в :init
+  :hook
+  (css-ts-mode . (lambda ()
+                   (electric-pair-local-mode 1)
+                   (setq-local tab-width 2
+                               css-indent-offset 2))))
+
+(use-package lua-ts-mode
+  :ensure nil
+  :mode "\\.lua\\'"
+  :hook
+  (lua-ts-mode . (lambda ()
+                   (electric-pair-local-mode 1)
+                   (setq-local tab-width 2
+                               lua-ts-indent-offset 2))))
+
+(use-package java-ts-mode
+  :ensure nil
+  :mode "\\.java\\'"
+  :init
+  (setq treesit-font-lock-level 4)
+  :hook
+  (java-ts-mode . (lambda ()
+                    (electric-pair-local-mode 1)
+                    (subword-mode 1)
+                    (setq-local tab-width 4
+                                java-ts-indent-offset 4)
+                    (lsp-deferred))))
+
+(use-package bash-ts-mode
+  :ensure nil                          ; встроен в Emacs 30+
+  :mode "\\.sh\\'"                     ; .sh → sh-mode → ремап ниже
+  :init
+  (add-to-list 'major-mode-remap-alist
+               '(sh-mode . bash-ts-mode))
+  :hook
+  (bash-ts-mode . (lambda ()
+                    (electric-pair-local-mode 1)
+                    (setq-local tab-width 2
+                                sh-basic-offset 2)
+                    (lsp-deferred))))
+
+(use-package sql
+  :ensure nil
+  :mode (("\\.sql\\'" . sql-mode))
+  :hook
+  (sql-mode . (lambda ()
+                (electric-pair-local-mode 1)
+                (setq-local tab-width 2
+                            sql-indent-offset 2)
+                (lsp-deferred))))
+
+(use-package sql-indent
+  :ensure t
+  :after sql)
+
+(use-package sqlup-mode
+  :ensure t
+  :hook (sql-mode . sqlup-mode))

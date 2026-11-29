@@ -52,6 +52,3 @@ if $WAYLAND_DISPLAY != ""
 elseif $DISPLAY != ""
     autocmd VimLeave * call system('xclip -selection clipboard -i', getreg('+'))
 endif
-
-" Preserve clipboard after Vim exits (X11)
-autocmd VimLeave * call system('xclip -selection clipboard -i', getreg('+'))

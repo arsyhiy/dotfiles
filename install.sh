@@ -15,6 +15,7 @@ packages=(
     vim
 
     wl-clipboard
+    clipman
     sway
     waybar
     
@@ -24,7 +25,6 @@ packages=(
     bat
     fd-find
     tealdeer
-    picom
 
     vterm-dev
     libvterm-dev

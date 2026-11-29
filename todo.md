@@ -1,30 +1,50 @@
-# что сделать 
-- emacs
-- dmw
-    
-
 # что сделано
-- .agents 
-- .claude
-- corne
+- sway
+- .agents
+- .claude 
+- corne 
 - ghostty
 - git 
-- omp 
+- mako 
+- sway
+- swayidle
 - tmux 
-- vim 
+- vim
+- wofi
 - zsh
 - agents.md
 - claude.md
 - flags.env.template 
+- other.sh
 - setup 
-- stow
+- stow.sh
 
-# что нужно сделать
+
+# что нужно сделать 
 - [x] bin
-- emacs 
-- [x] mako 
-- [x] sway 
-- [x] swayidle 
-- [x] waybar 
-- [x] wofi 
-- [x] install & other .sh
+- emacs
+- [x] omp
+- [x] waybar
+- [x] install.sh
+
+
+
+# какие буду использовать языки ?
+перечесляю:
+- python 
+- c 
+- c++
+- assembly
+- binary
+- rust 
+- javascript
+- typescript
+- html
+- css 
+- lua
+- lisp 
+- bash
+- java
+- sql 
+
+эти языки должны быть доступными из emacs'а
