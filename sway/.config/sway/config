@@ -141,7 +141,7 @@ exec wl-paste --type text --watch clipman store
 exec clipman restore
 
 # Status bar
-exec_always pkill waybar; waybar
+exec_always waybar
 
 # Notifications
 exec mako
