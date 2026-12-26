@@ -10,6 +10,25 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/too
 git clone https://github.com/zsh-users/zsh-autosuggestions \
 ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
 
+
+# build neovim
+
+# download all requirements
+sudo apt-get install ninja-build gettext cmake unzip curl
+
+git clone https://github.com/neovim/neovim
+
+cd neovim
+
+git checkout stable
+
+make CMAKE_BUILD_TYPE=RelWithDebInfo
+
+sudo make install
+
+cd .. 
+rm -rf neovim
+
 # install ghostty
 sudo /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
 rustup component add rust-analyzer
