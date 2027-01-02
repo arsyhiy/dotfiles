@@ -46,12 +46,19 @@ immutability=1
 plugin=org.kde.plasma.digitalclock
 
 [Containments][3][Applets][22][Configuration]
-PreloadWeight=60
+PreloadWeight=65
 popupHeight=450
 popupWidth=560
 
 [Containments][3][Applets][22][Configuration][Appearance]
+dateFormat=isoDate
 fontWeight=400
+showSeconds=Always
+use24hFormat=2
+
+[Containments][3][Applets][22][Configuration][ConfigDialog]
+DialogHeight=540
+DialogWidth=720
 
 [Containments][3][Applets][23]
 immutability=1
@@ -78,7 +85,7 @@ immutability=1
 plugin=org.kde.plasma.icontasks
 
 [Containments][3][Applets][6][Configuration][General]
-launchers=applications:firefox-esr.desktop,applications:Happ.desktop
+launchers=applications:firefox-esr.desktop,applications:Happ.desktop,applications:emacs.desktop
 
 [Containments][3][Applets][7]
 immutability=1

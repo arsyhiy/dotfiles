@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 
-stow tmux zsh ghostty emacs bin git omp vim kde
+stow tmux zsh ghostty emacs git omp vim kde
