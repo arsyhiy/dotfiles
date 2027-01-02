@@ -478,72 +478,64 @@
         gdb-show-main t))
 
 (defun my-review-commits-since (since)
-  "Review commits reachable from HEAD since SINCE."
-  (let* ((root (diff-review--root-here))
-         (commits (split-string
-                   (diff-review--git-at root
-                                        "rev-list"
-                                        (concat "--since=" since)
-                                        "--reverse"
-                                        "HEAD")
-                   "\n" t))
-         (oldest (car commits)))
+  "Review all committed changes since SINCE."
+  (let* ((default-directory
+          (or (magit-toplevel)
+              (user-error "Not inside a Git repository")))
+         (commits
+          (magit-git-lines
+           "rev-list"
+           (concat "--since=" since)
+           "--reverse"
+           "HEAD"))
+         (oldest (car commits))
+         (base
+          (when oldest
+            (magit-git-string
+             "rev-parse" "--verify"
+             (concat oldest "^")))))
+
     (unless oldest
       (user-error "No commits found since %s" since))
-    (condition-case nil
-        (diff-review--git-at root
-                             "rev-parse"
-                             "--verify"
-                             "--quiet"
-                             (concat oldest "^"))
-      (error (user-error "The oldest commit has no parent")))
-    (diff-review-find-file
-     (diff-review--range-file root oldest "HEAD")
-     root
-     (concat oldest "^")
-     "HEAD")))
+
+    (unless base
+      (user-error "The oldest commit has no parent"))
+
+    ;; Show the complete committed changes for the period.
+    (magit-diff-range (concat base "..HEAD"))))
+
 
 (defun my-review-last-commit ()
-  "Review changes from the last commit (HEAD~1..HEAD)."
+  "Review changes introduced by the last commit."
   (interactive)
-  (let ((root (diff-review--root-here)))
-    (diff-review-find-file
-     (diff-review--range-file root "HEAD~1" "HEAD")
-     root "HEAD~1" "HEAD")))
+  (magit-diff-range "HEAD~1..HEAD"))
+
 
 (defun my-review-last-hour ()
   "Review commits from the last hour."
   (interactive)
   (my-review-commits-since "1 hour ago"))
 
+
 (defun my-review-last-day ()
   "Review commits from the last day."
   (interactive)
   (my-review-commits-since "1 day ago"))
 
-  (use-package diff-review
-    :straight (diff-review
-               :type git
-               :host github
-               :repo "xiaoxinghu/diff-review"
-               :files ("*.el" "test" "LICENSE" "README.md"))
 
-    :custom
-    (diff-review-command-prefix "C-c r")
-    (diff-review-sidebar-side 'right)
-    (diff-review-sidebar-width 40)
-    (diff-review-sidebar nil)
-    (diff-review-context 3)
-    (diff-review-inline-removed t)
-    (diff-review-fringe 'left)
-    (diff-review-author "arsyhiy")
+(defun my-review-last-week ()
+  "Review commits from the last week."
+  (interactive)
+  (my-review-commits-since "7 days ago"))
 
-    :hook
-    ((diff-review-mode diff-review-sidebar-mode) . hl-line-mode)
 
-    :init
-    (with-eval-after-load 'magit
-      (diff-review-magit-mode)))
+(defun my-review-since-date (date)
+  "Review commits since DATE."
+  (interactive
+   (list
+    (read-string "Review commits since (Git date): "
+                 "1 day ago")))
+  (my-review-commits-since date))
 
 ;; Add ~/.local/bin to PATH and exec-path so Emacs finds the omp CLI.
 (add-to-list 'exec-path "/home/arsyhiy/.local/bin")
