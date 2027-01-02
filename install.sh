@@ -15,9 +15,6 @@ packages=(
     vim
 
     wl-clipboard
-    clipman
-    sway
-    waybar
     
     ncdu
     fzf
